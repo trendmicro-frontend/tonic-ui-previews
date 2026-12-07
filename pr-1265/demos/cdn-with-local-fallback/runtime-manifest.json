@@ -12,9 +12,9 @@
     "react": {
       "local": {
         "imports": {
-          "react": "./assets/npm/react@19.2.7/react-BXeKiWd9.js",
-          "react/jsx-runtime": "./assets/npm/react@19.2.7/react-BXeKiWd9.js",
-          "react/jsx-dev-runtime": "./assets/npm/react@19.2.7/react-BXeKiWd9.js"
+          "react": "./assets/npm/react@19.2.7/react--UjbyaiL.js",
+          "react/jsx-runtime": "./assets/npm/react@19.2.7/react--UjbyaiL.js",
+          "react/jsx-dev-runtime": "./assets/npm/react@19.2.7/react--UjbyaiL.js"
         },
         "probes": [
           "react",
@@ -38,8 +38,8 @@
     "react-dom": {
       "local": {
         "imports": {
-          "react-dom": "./assets/npm/react-dom@19.2.7/react-dom-DHZUU_S_.js",
-          "react-dom/client": "./assets/npm/react@19.2.7/react-BXeKiWd9.js"
+          "react-dom": "./assets/npm/react-dom@19.2.7/react-dom-DcXIg89D.js",
+          "react-dom/client": "./assets/npm/react-dom@19.2.7/react-dom-DcXIg89D.js"
         },
         "probes": [
           "react-dom",
