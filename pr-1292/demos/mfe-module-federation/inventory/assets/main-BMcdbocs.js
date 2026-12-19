@@ -8116,7 +8116,7 @@ var useButtonStyle = function useButtonStyle(_ref5) {
     variant = _ref5.variant;
   var theme = useTheme$1();
   var borderWidth = '1q';
-  var px = theme.token.space('3x').sub(theme.token.size(borderWidth)).css();
+  var paddingX = '3x';
   var baseStyle = {
     display: 'inline-flex',
     alignItems: 'center',
@@ -8127,7 +8127,7 @@ var useButtonStyle = function useButtonStyle(_ref5) {
     borderStyle: 'solid',
     borderWidth: borderWidth,
     borderRadius: 'sm',
-    px: px,
+    px: theme.token.space(paddingX).sub(theme.token.size(borderWidth)).css(),
     transition: createTransitionStyle(['background-color', 'border-color', 'box-shadow', 'color'], {
       duration: 200
     })
@@ -15599,7 +15599,7 @@ var GROUP_VARIANT_FOOTER = 'footer';
 var TableContext = /*#__PURE__*/__mf_13();
 var TableGroupContext = /*#__PURE__*/__mf_13();
 
-var paddingY = {
+var paddingYBySize = {
   sm: '1x',
   md: '2x',
   lg: '3x'
@@ -15686,19 +15686,18 @@ var useTableCellStyle = function useTableCellStyle(_ref6) {
     token = _useTheme.token;
   var isHeader = groupVariant === GROUP_VARIANT_HEADER;
   var borderWidth = borderBottomWidth !== null && borderBottomWidth !== void 0 ? borderBottomWidth : isHeader ? '2q' : '1q';
-  var py = paddingY[size];
+  var paddingY = paddingYBySize[size];
   // token.size(key, defaultValue) takes the same prop twice:
   //   key (first argument): look up borderWidth in theme.sizes.
   //   defaultValue (second argument): use borderWidth as a literal if the key is missing.
   // With the default rem theme and CSS variables off:
   //   <TableCell borderBottomWidth="1q" />  → token.size('1q', '1q').css()   → '.0625rem' (sizes['1q'])
   //   <TableCell borderBottomWidth="1px" /> → token.size('1px', '1px').css() → '1px' (no sizes['1px'])
-  var border = token.size(borderWidth, borderWidth);
   // Default md cells at a 16px root font size:
   // Body:   '2x' - '1q' = 8px - 1px = 7px
   // Header: '2x' - '2q' = 8px - 2px = 6px
   // A width of 0 or a keyword such as 'thin' keeps the full 8px.
-  var pb = borderWidth === 0 ? py : (_token$space$sub$css = token.space(py).sub(border).css()) !== null && _token$space$sub$css !== void 0 ? _token$space$sub$css : py;
+  var pb = borderWidth === 0 ? paddingY : (_token$space$sub$css = token.space(paddingY).sub(token.size(borderWidth, borderWidth)).css()) !== null && _token$space$sub$css !== void 0 ? _token$space$sub$css : paddingY;
 
   // HEADER
   if (isHeader) {
@@ -15714,7 +15713,7 @@ var useTableCellStyle = function useTableCellStyle(_ref6) {
     var _variantStyle = function () {
       var borderColor = 'border.tertiary';
       var color = 'text.secondary';
-      var px = '3x';
+      var paddingX = '3x';
       var width = 150;
       if (variant === VARIANT_OUTLINE) {
         return {
@@ -15725,8 +15724,8 @@ var useTableCellStyle = function useTableCellStyle(_ref6) {
           borderLeftColor: borderColor,
           color: color,
           fontWeight: 'semibold',
-          px: px,
-          pt: py,
+          px: paddingX,
+          pt: paddingY,
           pb: pb,
           width: width,
           _firstChild: {
@@ -15740,8 +15739,8 @@ var useTableCellStyle = function useTableCellStyle(_ref6) {
         borderBottomColor: borderColor,
         color: color,
         fontWeight: 'semibold',
-        px: px,
-        pt: py,
+        px: paddingX,
+        pt: paddingY,
         pb: pb,
         width: width
       };
@@ -15761,7 +15760,7 @@ var useTableCellStyle = function useTableCellStyle(_ref6) {
   var variantStyle = function () {
     var borderColor = 'border.tertiary';
     var color = 'text.primary';
-    var px = '3x';
+    var paddingX = '3x';
     var width = 150;
     if (variant === VARIANT_OUTLINE) {
       return {
@@ -15771,8 +15770,8 @@ var useTableCellStyle = function useTableCellStyle(_ref6) {
         borderLeft: 1,
         borderLeftColor: borderColor,
         color: color,
-        px: px,
-        pt: py,
+        px: paddingX,
+        pt: paddingY,
         pb: pb,
         width: width,
         _firstChild: {
@@ -15785,8 +15784,8 @@ var useTableCellStyle = function useTableCellStyle(_ref6) {
       borderBottomWidth: borderWidth,
       borderBottomColor: borderColor,
       color: color,
-      px: px,
-      pt: py,
+      px: paddingX,
+      pt: paddingY,
       pb: pb,
       width: width
     };
