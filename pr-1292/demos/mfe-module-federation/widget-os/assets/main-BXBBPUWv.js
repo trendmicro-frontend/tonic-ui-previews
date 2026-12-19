@@ -7954,12 +7954,8 @@ var createTheme$4 = function createTheme(unit) {
 };
 var createV2Theme = createTheme$4;
 
-var createBorders = function createBorders(halfPixel) {
+var createBorders = function createBorders() {
   return {
-    '0.5': {
-      borderStyle: 'solid',
-      borderWidth: halfPixel
-    },
     1: {
       borderStyle: 'solid',
       borderWidth: '1q'
@@ -7979,32 +7975,12 @@ var createBorders = function createBorders(halfPixel) {
     5: {
       borderStyle: 'solid',
       borderWidth: '5q'
-    },
-    6: {
-      borderStyle: 'solid',
-      borderWidth: '6q'
-    },
-    7: {
-      borderStyle: 'solid',
-      borderWidth: '7q'
-    },
-    8: {
-      borderStyle: 'solid',
-      borderWidth: '8q'
-    },
-    9: {
-      borderStyle: 'solid',
-      borderWidth: '9q'
-    },
-    10: {
-      borderStyle: 'solid',
-      borderWidth: '10q'
     }
   };
 };
 var borders = {
-  rem: createBorders('0.0313rem'),
-  px: createBorders('0.5px')
+  rem: createBorders(),
+  px: createBorders()
 };
 
 var breakpoints = {
