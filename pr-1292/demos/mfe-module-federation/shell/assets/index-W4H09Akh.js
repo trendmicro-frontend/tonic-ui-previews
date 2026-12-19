@@ -3397,7 +3397,7 @@ function createContainerQueries(breakpoints) {
   return Object.assign(forContainer, forContainer());
 }
 
-var cssLength = /^\s*(?:[+-]?(?:\d*\.?\d+)(?:e[+-]?\d+)?(?:px|r?em|r?ex|r?ch|r?cap|r?ic|r?lh|[sld]?v(?:w|h|i|b|min|max)|cq(?:w|h|i|b|min|max)|cm|mm|q|in|pc|pt)\s*$|(?:var|env|calc|min|max|clamp)\(.+\)\s*$)/i;
+var cssLength = /^\s*(?:[+-]?(?:\d+|\d*\.\d+)(?:e[+-]?\d+)?(?:px|r?em|r?ex|r?ch|r?cap|r?ic|r?lh|[sld]?v(?:w|h|i|b|min|max)|cq(?:w|h|i|b|min|max)|cm|mm|q|in|pc|pt)\s*$|(?:var|env|calc|min|max|clamp)\(.+\)\s*$)/i;
 var isCSSLength = function isCSSLength(value) {
   return typeof value === 'string' && cssLength.test(value);
 };
@@ -11747,7 +11747,7 @@ var theme$2 = createTheme$1$1('rem');
  * @property {(key: string | undefined, defaultValue?: string) => { css(): string | undefined }} color
  */
 
-var percentage = /^\s*[+-]?(?:\d*\.?\d+)(?:e[+-]?\d+)?%\s*$/i;
+var percentage = /^\s*[+-]?(?:\d+|\d*\.\d+)(?:e[+-]?\d+)?%\s*$/i;
 var length = function length(value) {
   if (Number.isFinite(value)) {
     return pixelize$1(value);
