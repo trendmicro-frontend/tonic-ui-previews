@@ -60,7 +60,7 @@
     "@tonic-ui/react": {
       "local": {
         "imports": {
-          "@tonic-ui/react": "./assets/npm/@tonic-ui/react@3.0.0-alpha.5/index-BL2LNMIq.js"
+          "@tonic-ui/react": "./assets/npm/@tonic-ui/react@3.0.0-alpha.5/index-DjA46icl.js"
         },
         "probes": [
           "@tonic-ui/react"

@@ -10761,7 +10761,7 @@ var _link = {
 };
 
 var _overlay = {
-  thinest: {
+  thinnest: {
     _dark: 'color-mix(in srgb, {colors.gray.100} 4%, transparent)',
     _light: 'color-mix(in srgb, {colors.gray.1000} 4%, transparent)'
   },
@@ -10790,9 +10790,9 @@ var _overlay = {
     _light: 'color-mix(in srgb, {colors.gray.1000} 76%, transparent)'
   },
   inverse: {
-    thinest: {
-      _dark: '{_overlay._fixed.light.thinest}',
-      _light: '{_overlay._fixed.dark.thinest}'
+    thinnest: {
+      _dark: '{_overlay._fixed.light.thinnest}',
+      _light: '{_overlay._fixed.dark.thinnest}'
     },
     thinner: {
       _dark: '{_overlay._fixed.light.thinner}',
@@ -10821,8 +10821,8 @@ var _overlay = {
   },
   _fixed: {
     dark: {
-      thinest: {
-        _dark: '{_overlay.thinest}',
+      thinnest: {
+        _dark: '{_overlay.thinnest}',
         _light: 'color-mix(in srgb, {colors.gray.100} 4%, transparent)'
       },
       thinner: {
@@ -10851,9 +10851,9 @@ var _overlay = {
       }
     },
     light: {
-      thinest: {
+      thinnest: {
         _dark: 'color-mix(in srgb, {colors.gray.1000} 4%, transparent)',
-        _light: '{_overlay.thinest}'
+        _light: '{_overlay.thinnest}'
       },
       thinner: {
         _dark: 'color-mix(in srgb, {colors.gray.1000} 8%, transparent)',
