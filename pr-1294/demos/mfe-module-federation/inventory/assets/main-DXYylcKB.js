@@ -4108,6 +4108,13 @@ var resolveColorPath = function resolveColorPath(color, path) {
   return changed ? keys : path;
 };
 
+var isModePair = function isModePair(value) {
+  return isPlainObject$1(value) && (value._dark !== undefined || value._light !== undefined);
+};
+var modeValue = function modeValue(pair, key) {
+  return pair[key] !== undefined ? pair[key] : pair[key === '_dark' ? '_light' : '_dark'];
+};
+
 /**
  * Resolve token references in any value.
  *
@@ -4131,28 +4138,32 @@ var resolveColorPath = function resolveColorPath(color, path) {
 function resolveTokenReferences(value, allTokens) {
   var currentDomain = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : '';
   var mainReferences = arguments.length > 3 ? arguments[3] : undefined;
-  // First try the current domain for performance, fallback to global scope for cross-domain references
-  var domainTheme = allTokens[currentDomain];
   var globalTheme = allTokens;
 
   // Recursive resolution function
   var resolveValue = function resolveValue(value) {
     var visited = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : new Set();
-    var mainOwner = arguments.length > 2 ? arguments[2] : undefined;
+    var domain = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : currentDomain;
+    var mainOwner = arguments.length > 3 ? arguments[3] : undefined;
     if (typeof value === 'string' && /^\{[^{}]+\}$/.test(value)) {
       var tokenPath = value.slice(1, -1);
-      if (visited.has(tokenPath)) {
+      var domainTheme = allTokens[domain];
+      var visitKey = domain + ':' + tokenPath;
+      if (visited.has(visitKey)) {
         return value;
       }
-      visited.add(tokenPath);
+      visited.add(visitKey);
+      // Nested shorthand references belong to the target scale, not the caller.
+      var targetDomain = domain;
 
       // Local keys take precedence over global namespaces, including literal dotted keys.
-      var localPath = currentDomain === 'color' ? resolveColorPath(domainTheme, tokenPath) : tokenPath;
+      var localPath = domain === 'color' ? resolveColorPath(domainTheme, tokenPath) : tokenPath;
       var resolvedValue = get(domainTheme, localPath);
       var local = resolvedValue !== undefined;
       var path = Array.isArray(localPath) ? localPath.join('.') : tokenPath;
       if (!local && Object.prototype.hasOwnProperty.call(globalTheme, tokenPath)) {
         resolvedValue = globalTheme[tokenPath];
+        targetDomain = tokenPath;
       } else if (!local) {
         var globalPath = resolveColorPath(globalTheme.color, tokenPath, true);
         var parts = Array.isArray(globalPath) ? globalPath : parsePath(tokenPath);
@@ -4160,43 +4171,73 @@ function resolveTokenReferences(value, allTokens) {
           parts[0] = deprecatedThemeKeys[parts[0]];
         }
         resolvedValue = get(globalTheme, parts);
+        targetDomain = parts[0];
         if (mainOwner && mainReferences) {
           path = parts.join('.');
         }
       }
       if (resolvedValue !== undefined) {
-        var finalValue = resolveValue(resolvedValue, visited);
+        var finalValue = resolveValue(resolvedValue, visited, targetDomain);
 
         // If the reference resolved to a primitive color object with a `main` default value
         // (e.g. {red.600} → { main: '#dd1128', L80: '#e02439', ... }), extract the main
         // value so that string references always resolve to a scalar color string.
-        if (isPlainObject$1(finalValue)) {
-          var _finalValue$main;
-          finalValue = (_finalValue$main = finalValue.main) !== null && _finalValue$main !== void 0 ? _finalValue$main : finalValue;
+        if (isPlainObject$1(finalValue) && finalValue.main !== undefined) {
+          finalValue = finalValue.main;
         }
         if (mainOwner && mainReferences && finalValue !== undefined && finalValue !== value) {
           // Match get(): a literal key takes precedence over bracket notation.
           if (local && path.includes('[') && !Object.prototype.hasOwnProperty.call(domainTheme, path)) {
             path = parsePath(path).join('.');
           }
-          mainReferences.set(mainOwner, local ? "".concat(currentDomain, ".").concat(path) : path);
+          mainReferences.set(mainOwner, local ? "".concat(domain, ".").concat(path) : path);
         }
 
         // Remove from visited only after complete resolution
-        visited["delete"](tokenPath);
+        visited["delete"](visitKey);
         return finalValue;
       }
 
       // Remove from visited if resolution failed
-      visited["delete"](tokenPath);
+      visited["delete"](visitKey);
       return value;
     }
 
     // Replace only the matched occurrence, leaving double braces such as {{foo}} intact.
     if (typeof value === 'string' && value.includes('{')) {
-      return value.replace(/(?<!\{)\{[^{}]+\}(?!\})/g, function (match) {
-        return resolveValue(match, visited);
-      });
+      var dark;
+      var light = '';
+      var offset = 0;
+      var _iterator = _createForOfIteratorHelper$1(value.matchAll(/(?<!\{)\{[^{}]+\}(?!\})/g)),
+        _step;
+      try {
+        for (_iterator.s(); !(_step = _iterator.n()).done;) {
+          var match = _step.value;
+          var token = resolveValue(match[0], visited, domain);
+          var literal = value.slice(offset, match.index);
+          if (isModePair(token)) {
+            var _dark;
+            dark = ((_dark = dark) !== null && _dark !== void 0 ? _dark : light) + literal + modeValue(token, '_dark');
+            light += literal + modeValue(token, '_light');
+          } else {
+            var part = literal + token;
+            light += part;
+            if (dark !== undefined) {
+              dark += part;
+            }
+          }
+          offset = match.index + match[0].length;
+        }
+      } catch (err) {
+        _iterator.e(err);
+      } finally {
+        _iterator.f();
+      }
+      var tail = value.slice(offset);
+      return dark === undefined ? light + tail : {
+        _light: light + tail,
+        _dark: dark + tail
+      };
     }
     if (isPlainObject$1(value)) {
       // Handle _dark/_light objects: resolve the token references inside them but preserve the structure
@@ -4207,15 +4248,11 @@ function resolveTokenReferences(value, allTokens) {
             key = _Object$entries$_i[0],
             val = _Object$entries$_i[1];
           // Resolve token references inside _dark/_light values
-          var resolvedVal = resolveValue(val, visited);
+          var resolvedVal = resolveValue(val, visited, domain);
 
           // Special handling: if we're resolving a reference that returns another _dark/_light object,
           // extract the appropriate value for the current key instead of creating nested structure
-          if (isPlainObject$1(resolvedVal) && (resolvedVal._dark !== undefined || resolvedVal._light !== undefined)) {
-            _resolved[key] = resolvedVal[key] !== undefined ? resolvedVal[key] : resolvedVal._dark || resolvedVal._light;
-          } else {
-            _resolved[key] = resolvedVal;
-          }
+          _resolved[key] = isModePair(resolvedVal) ? modeValue(resolvedVal, key) : resolvedVal;
         }
         return _resolved;
       }
@@ -4226,7 +4263,7 @@ function resolveTokenReferences(value, allTokens) {
         var _Object$entries2$_i = _slicedToArray$4(_Object$entries2[_i2], 2),
           _key = _Object$entries2$_i[0],
           _val = _Object$entries2$_i[1];
-        resolved[_key] = resolveValue(_val, visited, _key === 'main' ? resolved : undefined);
+        resolved[_key] = resolveValue(_val, visited, domain, _key === 'main' ? resolved : undefined);
       }
       return resolved;
     }
@@ -4247,12 +4284,7 @@ function applyColorMode(theme, colorMode) {
     // otherwise cause infinite recursion. They are leaves and returned as-is.
     if (isPlainObject$1(value)) {
       if (value._dark !== undefined || value._light !== undefined) {
-        var selectedValue = colorMode === 'dark' ? value._dark : value._light;
-        if (selectedValue !== undefined) {
-          return resolveTokenValue(selectedValue);
-        }
-        var fallbackValue = value._light !== undefined ? value._light : value._dark;
-        return fallbackValue !== undefined ? resolveTokenValue(fallbackValue) : value;
+        return resolveTokenValue(modeValue(value, colorMode === 'dark' ? '_dark' : '_light'));
       }
       var resolved = {};
       for (var _i3 = 0, _Object$entries3 = Object.entries(value); _i3 < _Object$entries3.length; _i3++) {
