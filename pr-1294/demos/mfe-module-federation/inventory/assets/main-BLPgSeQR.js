@@ -4137,6 +4137,25 @@ var resolveColorPath = function resolveColorPath2(color, path) {
   return changed ? keys : path;
 };
 
+// Match scale-relative lookups before interpreting brackets as nested keys.
+var themePath = function themePath(theme, path) {
+  if (typeof path !== 'string' || Object.prototype.hasOwnProperty.call(theme, path)) {
+    return path;
+  }
+  if (path.includes('[')) {
+    var dot = path.indexOf('.');
+    if (dot > 0 && dot < path.indexOf('[')) {
+      var _deprecatedThemeKeys$;
+      var scale = path.slice(0, dot);
+      var key = path.slice(dot + 1);
+      var tokens = theme[(_deprecatedThemeKeys$ = deprecatedThemeKeys[scale]) !== null && _deprecatedThemeKeys$ !== void 0 ? _deprecatedThemeKeys$ : scale];
+      if (!isNullish(tokens) && Object.prototype.hasOwnProperty.call(tokens, key)) {
+        return [scale, key];
+      }
+    }
+  }
+  return resolveColorPath(theme.color, path, true);
+};
 var isModePair = function isModePair(value) {
   return isPlainObject$1(value) && (value._dark !== undefined || value._light !== undefined);
 };
@@ -4194,7 +4213,7 @@ function resolveTokenReferences(value, allTokens) {
         resolvedValue = globalTheme[tokenPath];
         targetDomain = tokenPath;
       } else if (!local) {
-        var globalPath = resolveColorPath(globalTheme.color, tokenPath, true);
+        var globalPath = themePath(globalTheme, tokenPath);
         var parts = Array.isArray(globalPath) ? globalPath : parsePath(tokenPath);
         if (Object.prototype.hasOwnProperty.call(deprecatedThemeKeys, parts[0])) {
           parts[0] = deprecatedThemeKeys[parts[0]];
@@ -4337,8 +4356,7 @@ function applyColorMode(theme, colorMode) {
      * @returns {any} The resolved theme value.
      */
     value: function value(path, defaultValue) {
-      var lookup = Object.prototype.hasOwnProperty.call(colorModeTheme, path) ? path : resolveColorPath(colorModeTheme.color, path, true);
-      var value = get(colorModeTheme, lookup, defaultValue);
+      var value = get(colorModeTheme, themePath(colorModeTheme, path), defaultValue);
       if (isPlainObject$1(value) && value.main !== undefined) {
         value = value.main;
       }
