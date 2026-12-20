@@ -8971,6 +8971,11 @@ var CSSBaseline = function CSSBaseline2() {
 CSSBaseline.displayName = "CSSBaseline";
 var CSSBaseline$1 = CSSBaseline;
 
+// Skip values omitted by Emotion and standalone references left unresolved by the theme.
+var isCSSVariableValue = function isCSSVariableValue(value) {
+  return !isNullish(value) && typeof value !== 'boolean' && (typeof value !== 'string' || value !== '' && !/^\{[^{}]+\}$/.test(value));
+};
+
 // Keep mode metadata private and share it across provider views of the same variable map.
 var bindings = new WeakMap();
 var getModeBindings = function getModeBindings(variables) {
@@ -9014,7 +9019,7 @@ var processColorModeTokens = function processColorModeTokens(obj, path, context)
         result["".concat(currentPath, "-dark")] = value._dark;
         result["".concat(currentPath, "-light")] = value._light;
         // Without both leaves, resolve the active mode in JS instead of emitting a dangling var().
-        if (isNullish(value._dark) || isNullish(value._light)) {
+        if (!isCSSVariableValue(value._dark) || !isCSSVariableValue(value._light)) {
           continue;
         }
         // Also generate base variable that defaults to light mode
@@ -9039,7 +9044,7 @@ var processColorModeTokens = function processColorModeTokens(obj, path, context)
         //                 --tonic-color-red-600:             var(--tonic-color-red-600-main)  ← alias
         var nestedResults = processColorModeTokens(value, currentPath, context);
         Object.assign(result, nestedResults);
-        if (nestedResults["".concat(currentPath, ".main")] === undefined) {
+        if (!isCSSVariableValue(nestedResults["".concat(currentPath, ".main")])) {
           continue;
         }
         var mainVarName = toCSSVariable("".concat(currentPath, ".main"), {
@@ -9109,7 +9114,7 @@ var mapThemeToCSSVariables = function mapThemeToCSSVariables(theme, options) {
     var _Object$entries2$_i = _slicedToArray$5(_Object$entries2[_i2], 2),
       name = _Object$entries2$_i[0],
       value = _Object$entries2$_i[1];
-    if (!name || isNullish(value)) {
+    if (!name || !isCSSVariableValue(value)) {
       continue;
     }
     var variable = toCSSVariable(name, {
