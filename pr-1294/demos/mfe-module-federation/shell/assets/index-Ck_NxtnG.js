@@ -8175,14 +8175,15 @@ var processColorModeTokens = function processColorModeTokens(obj, path, context)
     // Direct references reuse their target. An interpolated main needs its own mode leaves.
     if (key === 'main') {
       var target = mainReferences === null || mainReferences === void 0 ? void 0 : mainReferences.get(obj);
-      if (target) {
-        aliases.set(path, target);
-      }
-      // Keep the scalar if the target scale has no CSS variables. bindMain replaces it otherwise.
+      // Keep scalar fallbacks. A mode pair outside the CSS allowlist needs local leaves.
       if (_typeof$3(value) !== 'object') {
         result[currentPath] = value;
       }
-      if (target || (value === null || value === void 0 ? void 0 : value._dark) === undefined || (value === null || value === void 0 ? void 0 : value._light) === undefined) {
+      if (target && (_typeof$3(value) !== 'object' || Object.prototype.hasOwnProperty.call(context.tokens, target.slice(0, target.indexOf('.'))))) {
+        aliases.set(path, target);
+        continue;
+      }
+      if ((value === null || value === void 0 ? void 0 : value._dark) === undefined || (value === null || value === void 0 ? void 0 : value._light) === undefined) {
         continue;
       }
     }
@@ -8192,6 +8193,10 @@ var processColorModeTokens = function processColorModeTokens(obj, path, context)
         // Generate variables with -dark/-light suffixes
         result["".concat(currentPath, "-dark")] = value._dark;
         result["".concat(currentPath, "-light")] = value._light;
+        // Without both leaves, resolve the active mode in JS instead of emitting a dangling var().
+        if (isNullish(value._dark) || isNullish(value._light)) {
+          continue;
+        }
         // Also generate base variable that defaults to light mode
         var baseVarName = toCSSVariable("".concat(currentPath, "-light"), {
           prefix: prefix
@@ -8273,6 +8278,7 @@ var mapThemeToCSSVariables = function mapThemeToCSSVariables(theme, options) {
   var modes = {};
   var aliases = new Map();
   var processedTokens = processColorModeTokens(tokens, '', {
+    tokens: tokens,
     prefix: prefix,
     modes: modes,
     aliases: aliases,
@@ -8283,8 +8289,7 @@ var mapThemeToCSSVariables = function mapThemeToCSSVariables(theme, options) {
     var _Object$entries2$_i = _slicedToArray$4(_Object$entries2[_i2], 2),
       name = _Object$entries2$_i[0],
       value = _Object$entries2$_i[1];
-    if (!name) {
-      // Skip if name is empty
+    if (!name || isNullish(value)) {
       continue;
     }
     var variable = toCSSVariable(name, {

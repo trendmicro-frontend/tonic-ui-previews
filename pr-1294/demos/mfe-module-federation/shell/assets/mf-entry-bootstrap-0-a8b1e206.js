@@ -48,4 +48,4 @@ const __mfImport = (src) =>
   };
   const __mfRemotePreloads = [__mfPreloadRemote("inventory/main"),__mfPreloadRemote("widget_os/main"),__mfPreloadRemote("widget_updates/main")];
   await Promise.allSettled(__mfRemotePreloads);
-})().then(() => __mfImport("./index-1CNueWVm.js"));
+})().then(() => __mfImport("./index-Ck_NxtnG.js"));

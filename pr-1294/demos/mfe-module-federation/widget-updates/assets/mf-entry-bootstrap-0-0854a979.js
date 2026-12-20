@@ -25,8 +25,8 @@ const __mfImport = (src) =>
 
 
 (async () => {
-  const __mfHostInit = await __mfImport("./hostInit-IsqGANpW.js");
+  const __mfHostInit = await __mfImport("./hostInit-BxzOeib4.js");
   await __mfHostInit.__tla;
   const { initHost } = __mfHostInit;
   await initHost();
-})().then(() => __mfImport("./index-3hPMMQ2s.js"));
+})().then(() => __mfImport("./index-0t1Vuuu1.js"));
