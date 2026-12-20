@@ -3970,20 +3970,13 @@ var getter = function getter(scale, value, options) {
   if (result === undefined) {
     return value; // fallback to value if result is undefined
   }
-  // Gate-keeper: an object is only resolvable if it carries at least one of the
-  // four recognized properties that the resolver below knows how to extract:
-  //   _dark / _light  — semantic color-mode pair
-  //   main            — color-mode-neutral primitive default
-  //   value           — single-value token
-  // Anything else (e.g. a plain nested object like { foo: 'bar' }) falls back to
-  // the original path string to avoid silently returning undefined.
-  if (_typeof(result) === 'object') {
-    var isNonCompatibleObject = ['_dark', '_light', 'main', 'value'].every(function (k) {
-      return isNullish(result[k]);
-    });
-    if (isNonCompatibleObject) {
-      return value; // fallback to value if result is a non-compatible object
-    }
+  if (result === null) {
+    return null;
+  }
+  var isToken = isPlainObject$1(result);
+  // Keep the original CSS value for paths that identify a group, not a token.
+  if (_typeof(result) === 'object' && (!isToken || result._dark === undefined && result._light === undefined && result.main === undefined && result.value === undefined)) {
+    return value;
   }
   var theme = options === null || options === void 0 ? void 0 : (_options$props = options.props) === null || _options$props === void 0 ? void 0 : _options$props.theme;
 
@@ -4006,7 +3999,7 @@ var getter = function getter(scale, value, options) {
     var cssVariableValue = cssVariables === null || cssVariables === void 0 ? void 0 : cssVariables[cssVariable]; // => '#578aef' or 'var(--tonic-color-gray-60-light)'
 
     if (cssVariableValue !== undefined) {
-      var _result, _result2, _actualValue;
+      var _actualValue;
       // If cssVariableValue is already a CSS variable reference, return the CSS variable directly
       if (typeof cssVariableValue === 'string' && cssVariableValue.startsWith('var(--')) {
         return "var(".concat(cssVariable, ")");
@@ -4014,13 +4007,12 @@ var getter = function getter(scale, value, options) {
       // Otherwise, replace the value with the CSS variable reference
       // For _dark/_light objects, we need to extract the actual value first
       var actualValue = result;
-      if (_typeof(result) === 'object' && (((_result = result) === null || _result === void 0 ? void 0 : _result._dark) !== undefined || ((_result2 = result) === null || _result2 === void 0 ? void 0 : _result2._light) !== undefined)) {
+      if (isToken && (result._dark !== undefined || result._light !== undefined)) {
         var _result$_light;
         // In CSS Variables mode, we use the light value as reference for replacement
         actualValue = (_result$_light = result._light) !== null && _result$_light !== void 0 ? _result$_light : result._dark;
-      } else if (_typeof(result) === 'object') {
-        var _result3;
-        actualValue = (_result3 = result) === null || _result3 === void 0 ? void 0 : _result3.value;
+      } else if (isToken) {
+        actualValue = result.value;
       }
       return String((_actualValue = actualValue) !== null && _actualValue !== void 0 ? _actualValue : '').replaceAll(cssVariableValue, "var(".concat(cssVariable, ")"));
     }
@@ -4085,12 +4077,15 @@ var getter = function getter(scale, value, options) {
   // Resolver: extract the scalar value from a compatible object.
   // By this point the gate-keeper above has already confirmed at least one
   // recognized property is present, so this block will always produce a value.
-  if (_typeof(result) === 'object') {
+  if (isToken) {
     if (result._dark === undefined && result._light === undefined) {
-      if (isNullish(result.main)) {
+      if (result.main === undefined) {
         return result.value;
       }
       result = result.main;
+      if (!isPlainObject$1(result)) {
+        return result;
+      }
     }
     if (result._dark !== undefined || result._light !== undefined) {
       var _options$props$__colo, _options$props2;
