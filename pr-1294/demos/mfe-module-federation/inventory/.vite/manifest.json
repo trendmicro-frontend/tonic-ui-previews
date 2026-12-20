@@ -15,7 +15,7 @@
     ]
   },
   "../../../../packages/react-docs/virtual:mf-exposes:__mfe_internal__inventory__remoteEntry_js": {
-    "file": "assets/virtualExposes-BIoaMdKu.js",
+    "file": "assets/virtualExposes-CtjHtrHg.js",
     "name": "virtualExposes",
     "src": "../../../../packages/react-docs/virtual:mf-exposes:__mfe_internal__inventory__remoteEntry_js",
     "isDynamicEntry": true,
@@ -86,7 +86,7 @@
     "name": "preload-helper"
   },
   "index.html": {
-    "file": "assets/index-nrfyGBNO.js",
+    "file": "assets/index-QdQ0VW3u.js",
     "name": "index",
     "src": "index.html",
     "isEntry": true,
@@ -97,7 +97,7 @@
     ]
   },
   "main.jsx": {
-    "file": "assets/main-BLPgSeQR.js",
+    "file": "assets/main-DFNMSaQ9.js",
     "name": "main",
     "src": "main.jsx",
     "isEntry": true,

@@ -2397,29 +2397,18 @@ var get$1 = function get2(object, path, defaultValue) {
   if (!Array.isArray(path)) {
     var pathStr = String(path);
     if (Object.prototype.hasOwnProperty.call(object, pathStr)) {
-      return object[pathStr];
+      var value = object[pathStr];
+      return value === void 0 ? defaultValue : value;
     }
   }
   var keys = Array.isArray(path) ? path : parsePath(String(path));
-  if (keys.length === 0) {
-    return defaultValue;
-  }
   var current = object;
-  var _iterator = _createForOfIteratorHelper$1(keys), _step;
-  try {
-    for (_iterator.s(); !(_step = _iterator.n()).done; ) {
-      var key = _step.value;
-      if (current === void 0) {
-        return defaultValue;
-      }
-      current = current[key];
-    }
-  } catch (err) {
-    _iterator.e(err);
-  } finally {
-    _iterator.f();
+  var index = 0;
+  while (!isNullish(current) && index < keys.length) {
+    current = current[keys[index]];
+    index++;
   }
-  return current === void 0 ? defaultValue : current;
+  return index > 0 && index === keys.length && current !== void 0 ? current : defaultValue;
 };
 var merge$1 = function merge2(target, source) {
   var options = arguments.length > 2 && arguments[2] !== void 0 ? arguments[2] : {
@@ -7446,204 +7435,186 @@ var CSSBaseline = function CSSBaseline2() {
 CSSBaseline.displayName = "CSSBaseline";
 var CSSBaseline$1 = CSSBaseline;
 
-// Ignore quoted CSS text and double braces when checking for unresolved references.
-var hasReference = function hasReference(value) {
-  return /(?<!\{)\{[^{}]+\}(?!\})/.test(value.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, ''));
+var hasReference = function hasReference2(value) {
+  return /(?<!\{)\{[^{}]+\}(?!\})/.test(value.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, ""));
 };
-var isCSSVariableValue = function isCSSVariableValue(value) {
-  return !isNullish(value) && typeof value !== 'boolean' && (typeof value !== 'string' || value !== '' && (!value.includes('{') || !hasReference(value)));
+var isCSSVariableValue = function isCSSVariableValue2(value) {
+  return !isNullish(value) && typeof value !== "boolean" && (typeof value !== "string" || value !== "" && (!value.includes("{") || !hasReference(value)));
 };
-
-// Keep mode metadata private and share it across provider views of the same variable map.
-var bindings = new WeakMap();
-var getModeBindings = function getModeBindings(variables) {
+var bindings = /* @__PURE__ */ new WeakMap();
+var warnedCollisions;
+var checkCollision = function checkCollision2(sources, variable, path) {
+  var _warnedCollisions;
+  (_warnedCollisions = warnedCollisions) !== null && _warnedCollisions !== void 0 ? _warnedCollisions : warnedCollisions = /* @__PURE__ */ new Set();
+  var previous = sources.get(variable);
+  if (previous === void 0) {
+    sources.set(variable, path);
+  } else if (previous !== path && !warnedCollisions.has(variable)) {
+    warnedCollisions.add(variable);
+    console.warn('[Tonic UI] Theme tokens "'.concat(previous, '" and "').concat(path, '" generate the same CSS variable "').concat(variable, '".'));
+  }
+};
+var getModeBindings = function getModeBindings2(variables) {
   return bindings.get(variables);
 };
-
-/**
- * Recursively processes theme object and converts _dark/_light structure to variables
- */
-var processColorModeTokens = function processColorModeTokens(obj, path, context) {
-  var prefix = context.prefix,
-    modes = context.modes,
-    mainReferences = context.mainReferences,
-    aliases = context.aliases;
+var processColorModeTokens = function processColorModeTokens2(obj, path, context) {
+  var source = arguments.length > 3 && arguments[3] !== void 0 ? arguments[3] : "";
+  var prefix = context.prefix, modes = context.modes, mainReferences = context.mainReferences, aliases = context.aliases;
   var result = {};
   for (var _i = 0, _Object$entries = Object.entries(obj); _i < _Object$entries.length; _i++) {
-    var _Object$entries$_i = _slicedToArray$4(_Object$entries[_i], 2),
-      key = _Object$entries$_i[0],
-      value = _Object$entries$_i[1];
+    var _Object$entries$_i = _slicedToArray$4(_Object$entries[_i], 2), key = _Object$entries$_i[0], value = _Object$entries$_i[1];
     var currentPath = path ? "".concat(path, ".").concat(key) : key;
-
-    // Direct references reuse their target. An interpolated main needs its own mode leaves.
-    if (key === 'main') {
+    var origin = context.sources && (key.includes(".") ? "".concat(source, "[").concat(JSON.stringify(key), "]") : source ? "".concat(source, ".").concat(key) : key);
+    if (key === "main") {
       var target = mainReferences === null || mainReferences === void 0 ? void 0 : mainReferences.get(obj);
-      // Keep scalar fallbacks. A mode pair outside the CSS allowlist needs local leaves.
-      if (_typeof$3(value) !== 'object') {
+      if (_typeof$3(value) !== "object") {
+        if (context.sources && isCSSVariableValue(value)) {
+          checkCollision(context.sources, toCSSVariable(currentPath, {
+            prefix
+          }), origin);
+        }
         result[currentPath] = value;
       }
-      if (target && (_typeof$3(value) !== 'object' || Object.prototype.hasOwnProperty.call(context.tokens, target.slice(0, target.indexOf('.'))))) {
+      if (target && (_typeof$3(value) !== "object" || Object.prototype.hasOwnProperty.call(context.tokens, target.slice(0, target.indexOf("."))))) {
+        if (context.sources && source !== path) {
+          context.aliasOrigins.set(path, source);
+        }
         aliases.set(path, target);
         continue;
       }
-      if ((value === null || value === void 0 ? void 0 : value._dark) === undefined || (value === null || value === void 0 ? void 0 : value._light) === undefined) {
+      if ((value === null || value === void 0 ? void 0 : value._dark) === void 0 || (value === null || value === void 0 ? void 0 : value._light) === void 0) {
         continue;
       }
     }
-    if (_typeof$3(value) === 'object' && value !== null && !Array.isArray(value)) {
-      // Check if it's a _dark/_light structure (must have both _dark and _light properties)
-      if (Object.prototype.hasOwnProperty.call(value, '_dark') && Object.prototype.hasOwnProperty.call(value, '_light')) {
-        // Generate variables with -dark/-light suffixes
+    if (_typeof$3(value) === "object" && value !== null && !Array.isArray(value)) {
+      if (Object.prototype.hasOwnProperty.call(value, "_dark") && Object.prototype.hasOwnProperty.call(value, "_light")) {
         result["".concat(currentPath, "-dark")] = value._dark;
         result["".concat(currentPath, "-light")] = value._light;
-        // Without both leaves, resolve the active mode in JS instead of emitting a dangling var().
+        if (context.sources) {
+          for (var _i2 = 0, _arr = ["dark", "light"]; _i2 < _arr.length; _i2++) {
+            var mode = _arr[_i2];
+            if (isCSSVariableValue(value["_".concat(mode)])) {
+              checkCollision(context.sources, toCSSVariable("".concat(currentPath, "-").concat(mode), {
+                prefix
+              }), "".concat(origin, "._").concat(mode));
+            }
+          }
+        }
         if (!isCSSVariableValue(value._dark) || !isCSSVariableValue(value._light)) {
           continue;
         }
-        // Also generate base variable that defaults to light mode
         var baseVarName = toCSSVariable("".concat(currentPath, "-light"), {
-          prefix: prefix
+          prefix
         });
         result[currentPath] = "var(".concat(baseVarName, ")");
         modes[toCSSVariable(currentPath, {
-          prefix: prefix
+          prefix
         })] = {
           light: baseVarName,
           dark: toCSSVariable("".concat(currentPath, "-dark"), {
-            prefix: prefix
+            prefix
           })
         };
-      } else if (Object.prototype.hasOwnProperty.call(value, 'main')) {
-        // Primitive color object with a `main` default and lighten/darken variants.
-        // Example input:  red.600 = { main: '#dd1128', lighten: { 80: '#e02439', ... }, darken: { 80: '#cf1025', ... } }
-        // Generated vars: --tonic-color-red-600-main:       #dd1128
-        //                 --tonic-color-red-600-lighten-80:  #e02439
-        //                 --tonic-color-red-600-darken-80:   #cf1025
-        //                 --tonic-color-red-600:             var(--tonic-color-red-600-main)  ← alias
-        var nestedResults = processColorModeTokens(value, currentPath, context);
+      } else if (Object.prototype.hasOwnProperty.call(value, "main")) {
+        var nestedResults = processColorModeTokens2(value, currentPath, context, origin);
         Object.assign(result, nestedResults);
         if (!isCSSVariableValue(nestedResults["".concat(currentPath, ".main")])) {
           continue;
         }
         var mainVarName = toCSSVariable("".concat(currentPath, ".main"), {
-          prefix: prefix
-        }); // --tonic-color-red-600: var(--tonic-color-red-600-main)
+          prefix
+        });
         result[currentPath] = "var(".concat(mainVarName, ")");
         if (modes[mainVarName]) {
           modes[toCSSVariable(currentPath, {
-            prefix: prefix
+            prefix
           })] = _objectSpread2$4(_objectSpread2$4({}, modes[mainVarName]), {}, {
             alias: mainVarName
           });
         }
       } else {
-        // Recursively process nested objects (not a complete _dark/_light structure)
-        var _nestedResults = processColorModeTokens(value, currentPath, context);
+        var _nestedResults = processColorModeTokens2(value, currentPath, context, origin);
         Object.assign(result, _nestedResults);
       }
     } else {
-      // Regular value, assign directly
       result[currentPath] = value;
+    }
+    if (context.sources && isCSSVariableValue(result[currentPath])) {
+      checkCollision(context.sources, toCSSVariable(currentPath, {
+        prefix
+      }), origin);
     }
   }
   return result;
 };
-
-/**
- * Generates CSS variables from a theme object.
- *
- * @param {{ [key: string]: * }} theme - The theme object containing key-value pairs for the variables.
- * @param {{ prefix?: string, mainReferences?: WeakMap<object, string> }} [options] - Optional configuration for variable generation.
- * @param {string} [options.prefix] - A prefix to prepend to each generated CSS variable.
- *
- * @example
- * ```js
- * const theme = {
- *   color: {
- *     'blue:50': '#578aef',
- *   },
- * };
- * mapThemeToCSSVariables(theme, { prefix: 'tonic' });
- * // => {
- * //   '--tonic-color-blue_50': '#578aef'
- * // }
- * ```
- */
-var mapThemeToCSSVariables = function mapThemeToCSSVariables(theme, options) {
+var mapThemeToCSSVariables = function mapThemeToCSSVariables2(theme, options) {
   var prefix = ensureString(options === null || options === void 0 ? void 0 : options.prefix);
-
-  // Query helpers are not CSS variables.
-  var tokens = Object.fromEntries(Object.entries(theme).filter(function (_ref) {
-    var _ref2 = _slicedToArray$4(_ref, 1),
-      key = _ref2[0];
-    return key !== 'breakpoints' && key !== 'containerQueries';
+  var tokens = Object.fromEntries(Object.entries(theme).filter(function(_ref) {
+    var _ref2 = _slicedToArray$4(_ref, 1), key = _ref2[0];
+    return key !== "breakpoints" && key !== "containerQueries";
   }));
   var modes = {};
-  var aliases = new Map();
-  var processedTokens = processColorModeTokens(tokens, '', {
-    tokens: tokens,
-    prefix: prefix,
-    modes: modes,
-    aliases: aliases,
+  var aliases = /* @__PURE__ */ new Map();
+  var sources = void 0;
+  var aliasOrigins = sources;
+  var processedTokens = processColorModeTokens(tokens, "", {
+    tokens,
+    prefix,
+    modes,
+    aliases,
+    sources,
+    aliasOrigins,
     mainReferences: options === null || options === void 0 ? void 0 : options.mainReferences
   });
   var cssVariables = {};
-  for (var _i2 = 0, _Object$entries2 = Object.entries(processedTokens); _i2 < _Object$entries2.length; _i2++) {
-    var _Object$entries2$_i = _slicedToArray$4(_Object$entries2[_i2], 2),
-      name = _Object$entries2$_i[0],
-      value = _Object$entries2$_i[1];
+  for (var _i3 = 0, _Object$entries2 = Object.entries(processedTokens); _i3 < _Object$entries2.length; _i3++) {
+    var _Object$entries2$_i = _slicedToArray$4(_Object$entries2[_i3], 2), name = _Object$entries2$_i[0], value = _Object$entries2$_i[1];
     if (!name || !isCSSVariableValue(value)) {
       continue;
     }
     var variable = toCSSVariable(name, {
-      prefix: prefix
+      prefix
     });
     cssVariables[variable] = value;
   }
-
-  // Resolve references after all targets are available, regardless of definition order.
-  var bindMain = function bindMain(path, target) {
+  var bindMain = function bindMain2(path2, target2) {
     var _modes$toCSSVariable;
-    aliases["delete"](path);
-    var owner = target.replace(/\.main$/, '');
+    aliases["delete"](path2);
+    var owner = target2.replace(/\.main$/, "");
     if (aliases.has(owner)) {
-      bindMain(owner, aliases.get(owner));
+      bindMain2(owner, aliases.get(owner));
     }
-    // Only paired mode leaves use the generated -light and -dark suffixes.
-    var leaf = /^(.*)\._(light|dark)$/.exec(target);
+    var leaf = /^(.*)\._(light|dark)$/.exec(target2);
     var modeVariable = leaf && ((_modes$toCSSVariable = modes[toCSSVariable(leaf[1], {
-      prefix: prefix
+      prefix
     })]) === null || _modes$toCSSVariable === void 0 ? void 0 : _modes$toCSSVariable[leaf[2]]);
-    var ref = modeVariable !== null && modeVariable !== void 0 ? modeVariable : toCSSVariable(target, {
-      prefix: prefix
+    var ref = modeVariable !== null && modeVariable !== void 0 ? modeVariable : toCSSVariable(target2, {
+      prefix
     });
-    if (cssVariables[ref] === undefined) {
+    if (cssVariables[ref] === void 0) {
       return;
     }
-    var name = toCSSVariable(path, {
-      prefix: prefix
+    var name2 = toCSSVariable(path2, {
+      prefix
     });
-    var main = toCSSVariable("".concat(path, ".main"), {
-      prefix: prefix
+    var main = toCSSVariable("".concat(path2, ".main"), {
+      prefix
     });
     cssVariables[main] = "var(".concat(ref, ")");
-    cssVariables[name] = "var(".concat(main, ")");
+    cssVariables[name2] = "var(".concat(main, ")");
     if (modes[ref]) {
       modes[main] = _objectSpread2$4(_objectSpread2$4({}, modes[ref]), {}, {
         alias: ref
       });
-      modes[name] = _objectSpread2$4(_objectSpread2$4({}, modes[ref]), {}, {
+      modes[name2] = _objectSpread2$4(_objectSpread2$4({}, modes[ref]), {}, {
         alias: main
       });
     }
   };
-  var _iterator = _createForOfIteratorHelper$2(aliases),
-    _step;
+  var _iterator = _createForOfIteratorHelper$2(aliases), _step;
   try {
-    for (_iterator.s(); !(_step = _iterator.n()).done;) {
-      var _step$value = _slicedToArray$4(_step.value, 2),
-        path = _step$value[0],
-        target = _step$value[1];
+    for (_iterator.s(); !(_step = _iterator.n()).done; ) {
+      var _step$value = _slicedToArray$4(_step.value, 2), path = _step$value[0], target = _step$value[1];
       bindMain(path, target);
     }
   } catch (err) {
