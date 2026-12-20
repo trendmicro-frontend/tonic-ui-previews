@@ -9030,7 +9030,16 @@ var processColorModeTokens = function processColorModeTokens2(obj, path, context
         result[currentPath] = value;
       }
       if (target && (_typeof$4(value) !== "object" || Object.prototype.hasOwnProperty.call(context.tokens, target.slice(0, target.indexOf("."))))) {
-        if (context.sources && source !== path) {
+        if (context.sources) {
+          if (aliases.has(path)) {
+            var previous = context.aliasOrigins.get(path);
+            checkCollision(context.sources, toCSSVariable(path, {
+              prefix
+            }), previous);
+            checkCollision(context.sources, toCSSVariable(currentPath, {
+              prefix
+            }), "".concat(previous, ".main"));
+          }
           context.aliasOrigins.set(path, source);
         }
         aliases.set(path, target);
