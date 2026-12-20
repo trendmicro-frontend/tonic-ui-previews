@@ -15300,7 +15300,8 @@ var createPreset = function createPreset() {
     fontWeight: _objectSpread2({}, primitiveTokens.fontWeight),
     radius: _objectSpread2({
       /** @deprecated Use '50%' for the same shape or 'circular' for a pill. */
-      circle: '50%'
+      circle: '50%',
+      none: 0
     }, primitiveTokens.radius),
     breakpoints: breakpoints,
     containerQueries: createContainerQueries(breakpoints),
