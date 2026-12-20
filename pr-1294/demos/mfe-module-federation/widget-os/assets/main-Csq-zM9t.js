@@ -2342,15 +2342,32 @@ var ensureString = function ensureString(value) {
  *  - Mixed usage: foo.bar[0]["baz.qux"]
  */
 function parsePath(path) {
-  var pattern = /[^.[\]'"]+|\[(-?\d+(?:\.\d*)?)\]|\["([^"]*)"\]|\['([^']*)'\]/g;
-  var parts = [];
-  var match;
-  while (match = pattern.exec(path)) {
-    var _ref, _ref2, _match$;
-    // match[1] is a numeric index
-    // match[2] is a double-quoted string key
-    // match[3] is a single-quoted string key
-    parts.push((_ref = (_ref2 = (_match$ = match[1]) !== null && _match$ !== void 0 ? _match$ : match[2]) !== null && _ref2 !== void 0 ? _ref2 : match[3]) !== null && _ref !== void 0 ? _ref : match[0]);
+  if (!path.includes('[') && !path.includes(']')) {
+    return path.split('.');
+  }
+  // Consume separators for empty keys so every match advances the cursor.
+  var pattern = /[^.[\]]+|\[(-?\d+(?:\.\d*)?)\]|\["((?:[^"\\]|\\.)*)"\]|\['((?:[^'\\]|\\.)*)'\]|(?:\.|\[\])(?=\.|\[\]|$)/g;
+  var parts = path.startsWith('.') ? [''] : [];
+  var _iterator = _createForOfIteratorHelper$1(path.matchAll(pattern)),
+    _step;
+  try {
+    for (_iterator.s(); !(_step = _iterator.n()).done;) {
+      var _step$value = _slicedToArray$3(_step.value, 4),
+        match = _step$value[0],
+        index = _step$value[1],
+        _double = _step$value[2],
+        single = _step$value[3];
+      var quoted = _double !== null && _double !== void 0 ? _double : single;
+      if (quoted !== undefined) {
+        parts.push(quoted.replace(/\\(.)/g, '$1'));
+      } else {
+        parts.push(match === '.' || match === '[]' ? '' : index !== null && index !== void 0 ? index : match);
+      }
+    }
+  } catch (err) {
+    _iterator.e(err);
+  } finally {
+    _iterator.f();
   }
   return parts;
 }

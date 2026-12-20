@@ -1,4 +1,4 @@
-import './virtualExposes-BFWvB8Tf.js';
+import './virtualExposes-owIvuZ_h.js';
 import '../remoteEntry.js';
 import './preload-helper-BHBBJf6K.js';
 
