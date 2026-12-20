@@ -2355,6 +2355,17 @@ function parsePath(path) {
   return parts;
 }
 
+// Match get(): a literal key takes precedence over bracket notation.
+var cssTokenPath = function cssTokenPath(scale, path) {
+  if (Array.isArray(path)) {
+    return path.join('.');
+  }
+  if (typeof path === 'string' && path.includes('[') && !Object.prototype.hasOwnProperty.call(scale, path)) {
+    return parsePath(path).join('.');
+  }
+  return String(path !== null && path !== void 0 ? path : '');
+};
+
 var _deepClone = function _deepClone2(source) {
   var seen = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : /* @__PURE__ */ new WeakMap();
   if (seen.has(source)) {
@@ -3822,7 +3833,7 @@ var getter = function getter(scale, value, options) {
     // | ------------ | ----------------------- |
     // | color        | 'text.normal.primary'   |
     // | space        | 0                       |
-    [contextScale, Array.isArray(path) ? path.join('.') : String(value !== null && value !== void 0 ? value : '')].filter(Boolean).join('.'), {
+    [contextScale, cssTokenPath(scale, path)].filter(Boolean).join('.'), {
       prefix: cssVariablePrefix,
       delimiter: '-'
     }); // => '--tonic-color-text-normal-primary'
@@ -7394,9 +7405,12 @@ var CSSBaseline = function CSSBaseline2() {
 CSSBaseline.displayName = "CSSBaseline";
 var CSSBaseline$1 = CSSBaseline;
 
-// Skip values omitted by Emotion and standalone references left unresolved by the theme.
+// Ignore quoted CSS text and double braces when checking for unresolved references.
+var hasReference = function hasReference(value) {
+  return /(?<!\{)\{[^{}]+\}(?!\})/.test(value.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, ''));
+};
 var isCSSVariableValue = function isCSSVariableValue(value) {
-  return !isNullish(value) && typeof value !== 'boolean' && (typeof value !== 'string' || value !== '' && !/^\{[^{}]+\}$/.test(value));
+  return !isNullish(value) && typeof value !== 'boolean' && (typeof value !== 'string' || value !== '' && (!value.includes('{') || !hasReference(value)));
 };
 
 // Keep mode metadata private and share it across provider views of the same variable map.
@@ -11181,7 +11195,8 @@ var invalid = new MathExpression(undefined);
 var cssValue = function cssValue(theme, mode, scale, key, value) {
   if (theme.useCSSVariables) {
     var _getModeBindings$name, _getModeBindings, _getModeBindings$name2;
-    var name = toCSSVariable("".concat(scale, ".").concat(key), {
+    var path = cssTokenPath(theme[scale], key);
+    var name = toCSSVariable("".concat(scale, ".").concat(path), {
       prefix: theme.cssVariablePrefix
     });
     var variable = mode ? (_getModeBindings$name = (_getModeBindings = getModeBindings(theme.cssVariables)) === null || _getModeBindings === void 0 ? void 0 : (_getModeBindings$name2 = _getModeBindings[name]) === null || _getModeBindings$name2 === void 0 ? void 0 : _getModeBindings$name2[mode]) !== null && _getModeBindings$name !== void 0 ? _getModeBindings$name : name : name;
@@ -11225,7 +11240,7 @@ var createThemeToken = function createThemeToken(theme, mode) {
     color: function color(key, defaultValue) {
       var raw = typeof key === 'string' && key ? theme.get("color.".concat(key)) : undefined;
       var path = theme.useCSSVariables ? resolveColorPath(theme.color, key) : key;
-      var value = typeof raw === 'string' ? cssValue(theme, mode, 'color', Array.isArray(path) ? path.join('.') : path, raw) : undefined;
+      var value = typeof raw === 'string' ? cssValue(theme, mode, 'color', path, raw) : undefined;
       var fallback = raw === undefined && typeof defaultValue === 'string' ? defaultValue : undefined;
       return Object.freeze({
         css: function css() {
