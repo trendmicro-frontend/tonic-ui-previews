@@ -11516,6 +11516,13 @@ var MathExpression = /*#__PURE__*/function () {
       return this.combine('-', value);
     }
 
+    /** @returns {MathExpression} The expression with its sign reversed. */
+  }, {
+    key: "negate",
+    value: function negate() {
+      return this.scale(-1);
+    }
+
     /** @param {number} factor A finite, unitless multiplier. @returns {MathExpression} */
   }, {
     key: "scale",
