@@ -8333,14 +8333,14 @@ var fillColorVariantStyle = function fillColorVariantStyle(_ref4) {
   var type = _ref4.type,
     theme = _ref4.theme;
   // normal
-  var backgroundColor = type === 'primary' ? 'foreground.primary.enabled' : 'red.600';
+  var backgroundColor = type === 'emphasis' ? 'red.600' : 'foreground.primary.enabled';
   var color = 'text.fixed.dark.accent';
 
   // hover
-  var hoverBackgroundColor = type === 'primary' ? 'foreground.primary.hovered' : 'red.500';
+  var hoverBackgroundColor = type === 'emphasis' ? 'red.500' : 'foreground.primary.hovered';
 
   // active
-  var activeBackgroundColor = type === 'primary' ? 'foreground.primary.active' : 'red.700';
+  var activeBackgroundColor = type === 'emphasis' ? 'red.700' : 'foreground.primary.active';
 
   // focusVisible
   var focusVisibleBorderColor = 'component.keyboardFocused.outerFocusRing';
@@ -8375,7 +8375,7 @@ var fillColorVariantStyle = function fillColorVariantStyle(_ref4) {
   };
 };
 var useButtonStyle = function useButtonStyle(_ref5) {
-  var _secondary$ghost$emph, _secondary$ghost$emph2;
+  var _solid$neutral$outlin, _solid$neutral$outlin2;
   var _ref5$isInButtonGroup = _ref5.isInButtonGroup,
     isInButtonGroup = _ref5$isInButtonGroup === void 0 ? false : _ref5$isInButtonGroup,
     orientation = _ref5.orientation,
@@ -8442,13 +8442,16 @@ var useButtonStyle = function useButtonStyle(_ref5) {
       lineHeight: 'sm'
     }
   }[size];
-  var variantStyle = (_secondary$ghost$emph = (_secondary$ghost$emph2 = {
+  var variantStyle = (_solid$neutral$outlin = (_solid$neutral$outlin2 = {
+    solid: fillColorVariantStyle,
+    neutral: defaultVariantStyle,
+    outline: secondaryVariantStyle,
     secondary: secondaryVariantStyle,
     ghost: ghostVariantStyle,
     emphasis: fillColorVariantStyle,
     primary: fillColorVariantStyle,
     "default": defaultVariantStyle
-  })[variant]) === null || _secondary$ghost$emph === void 0 ? void 0 : _secondary$ghost$emph.call(_secondary$ghost$emph2, {
+  })[variant]) === null || _solid$neutral$outlin === void 0 ? void 0 : _solid$neutral$outlin.call(_solid$neutral$outlin2, {
     type: variant,
     theme: theme,
     isInButtonGroup: isInButtonGroup
@@ -8503,7 +8506,7 @@ var ButtonGroupContext = /*#__PURE__*/__mf_13();
  * @property {boolean} [disabled] - Whether all buttons are disabled.
  * @property {'horizontal' | 'vertical'} orientation - The orientation of the button group.
  * @property {'sm' | 'md' | 'lg'} size - The size of the button group.
- * @property {'emphasis' | 'primary' | 'default' | 'secondary' | 'ghost'} variant - The variant of the button group.
+ * @property {import('./Button').ButtonVariant} variant - The variant of the button group.
  */
 
 /**
@@ -8522,13 +8525,16 @@ var defaultVariant$1 = 'default';
 var defaultOrientation = 'horizontal';
 
 /**
+ * @typedef {'emphasis' | 'solid' | 'neutral' | 'outline' | 'ghost' | 'primary' | 'default' | 'secondary'} ButtonVariant
+ */
+
+/**
  * @typedef {Object} ButtonProps
  * @property {React.ReactNode} [children]
  * @property {boolean} [disabled] - Disables the button and prevents user interactions.
  * @property {boolean} [selected] - Marks the button as selected and prevents interactions.
  * @property {'sm' | 'md' | 'lg'} [size='md'] - The size of the button.
- * @property {'emphasis' | 'primary' | 'default' | 'secondary' | 'ghost'} [variant='default'] - The
-variant of the button style to use.
+ * @property {ButtonVariant} [variant='default'] - The visual style of the button.
   */
 
 /**
