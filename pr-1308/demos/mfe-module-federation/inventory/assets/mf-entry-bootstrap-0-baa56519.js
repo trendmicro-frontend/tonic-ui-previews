@@ -29,4 +29,4 @@ const __mfImport = (src) =>
   await __mfHostInit.__tla;
   const { initHost } = __mfHostInit;
   await initHost();
-})().then(() => __mfImport("./index-BKJVSr5c.js"));
+})().then(() => __mfImport("./index-JIlCDNvk.js"));

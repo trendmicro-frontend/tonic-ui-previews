@@ -8570,6 +8570,7 @@ var Button = /*#__PURE__*/__mf_16(function (inProps, ref) {
     'aria-disabled': ariaAttr(disabled),
     // Only use `aria-selected` with these roles: `option`, `tab`, `menuitemradio`, `treeitem`, `gridcell`, `row`, `rowheader`, and `columnheader`.
     'data-selected': dataAttr(selected),
+    'data-variant': buttonGroupContext ? variant : undefined,
     type: 'button',
     // Disable the button if "disabled" is true
     disabled: disabled,
