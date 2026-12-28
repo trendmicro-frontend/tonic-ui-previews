@@ -4819,6 +4819,30 @@ var config$c = {
     property: 'maxHeight',
     scale: 'size'
   },
+  blockSize: {
+    property: 'blockSize',
+    scale: 'size'
+  },
+  inlineSize: {
+    property: 'inlineSize',
+    scale: 'size'
+  },
+  minBlockSize: {
+    property: 'minBlockSize',
+    scale: 'size'
+  },
+  minInlineSize: {
+    property: 'minInlineSize',
+    scale: 'size'
+  },
+  maxBlockSize: {
+    property: 'maxBlockSize',
+    scale: 'size'
+  },
+  maxInlineSize: {
+    property: 'maxInlineSize',
+    scale: 'size'
+  },
   overflow: true,
   overflowX: true,
   overflowY: true,
@@ -5014,6 +5038,30 @@ var config$7 = {
     property: 'padding',
     scale: 'space'
   },
+  paddingBlock: {
+    property: 'paddingBlock',
+    scale: 'space'
+  },
+  paddingBlockStart: {
+    property: 'paddingBlockStart',
+    scale: 'space'
+  },
+  paddingBlockEnd: {
+    property: 'paddingBlockEnd',
+    scale: 'space'
+  },
+  paddingInline: {
+    property: 'paddingInline',
+    scale: 'space'
+  },
+  paddingInlineStart: {
+    property: 'paddingInlineStart',
+    scale: 'space'
+  },
+  paddingInlineEnd: {
+    property: 'paddingInlineEnd',
+    scale: 'space'
+  },
   paddingTop: {
     property: 'paddingTop',
     scale: 'space'
@@ -5193,6 +5241,30 @@ var config$5 = {
   },
   scrollPadding: {
     property: 'scrollPadding',
+    scale: 'space'
+  },
+  scrollPaddingBlock: {
+    property: 'scrollPaddingBlock',
+    scale: 'space'
+  },
+  scrollPaddingBlockStart: {
+    property: 'scrollPaddingBlockStart',
+    scale: 'space'
+  },
+  scrollPaddingBlockEnd: {
+    property: 'scrollPaddingBlockEnd',
+    scale: 'space'
+  },
+  scrollPaddingInline: {
+    property: 'scrollPaddingInline',
+    scale: 'space'
+  },
+  scrollPaddingInlineStart: {
+    property: 'scrollPaddingInlineStart',
+    scale: 'space'
+  },
+  scrollPaddingInlineEnd: {
+    property: 'scrollPaddingInlineEnd',
     scale: 'space'
   },
   scrollPaddingTop: {
