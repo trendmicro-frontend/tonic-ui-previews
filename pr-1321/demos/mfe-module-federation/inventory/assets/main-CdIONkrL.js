@@ -8202,19 +8202,6 @@ var useIconButtonStyle = function useIconButtonStyle(_ref) {
     }
   };
 };
-var getFocusRingShadow = function getFocusRingShadow(token, variant, offset) {
-  var ring = function ring(size, color) {
-    var spread = token.size(size);
-    return "inset 0 0 0 ".concat((spread).css(), " ").concat(token.color(color).css());
-  };
-  var outer = ring('1q', 'component.keyboardFocused.outerFocusRing');
-  if (variant === 'ghost') {
-    return outer;
-  }
-  var inner = ring('2q', 'component.keyboardFocused.innerFocusRing');
-  var shadow = "".concat(outer, ", ").concat(inner);
-  return variant === 'secondary' ? "".concat(shadow, ", ").concat(ring('3q', 'border.interactive.primary.enabled')) : shadow;
-};
 
 /**
  * @typedef {Object} useThemeOptions
@@ -8254,8 +8241,7 @@ var useTheme$1 = useTheme;
 
 // ---------------- Default Button ----------------//
 var defaultVariantStyle = function defaultVariantStyle(_ref) {
-  var theme = _ref.theme,
-    _ref$isInButtonGroup = _ref.isInButtonGroup,
+  var _ref$isInButtonGroup = _ref.isInButtonGroup,
     isInButtonGroup = _ref$isInButtonGroup === void 0 ? false : _ref$isInButtonGroup;
   // normal
   var backgroundColor = isInButtonGroup ? 'foreground.tertiary.enabled' : 'foreground.secondary.enabled';
@@ -8268,10 +8254,6 @@ var defaultVariantStyle = function defaultVariantStyle(_ref) {
   // active
   var activeBackgroundColor = isInButtonGroup ? 'foreground.tertiary.active' : 'foreground.secondary.active';
 
-  // focusVisible
-  var focusVisibleBorderColor = 'component.keyboardFocused.outerFocusRing';
-  var focusVisibleBoxShadow = getFocusRingShadow(theme.token);
-
   // disabled
   var disabledBackgroundColor = isInButtonGroup ? 'foreground.tertiary.disabled' : 'foreground.secondary.disabled';
   var disabledColor = 'text.disabled';
@@ -8283,12 +8265,6 @@ var defaultVariantStyle = function defaultVariantStyle(_ref) {
     backgroundColor: backgroundColor,
     borderColor: 'transparent',
     color: color,
-    _focusVisible: {
-      borderColor: focusVisibleBorderColor,
-      boxShadow: focusVisibleBoxShadow,
-      // Bring overlapping border to front when focused
-      zIndex: 1
-    },
     _hover: {
       backgroundColor: hoverBackgroundColor,
       color: hoverColor,
@@ -8314,8 +8290,7 @@ var defaultVariantStyle = function defaultVariantStyle(_ref) {
 
 // ---------------- Secondary Button ----------------//
 var secondaryVariantStyle = function secondaryVariantStyle(_ref2) {
-  var theme = _ref2.theme,
-    _ref2$isInButtonGroup = _ref2.isInButtonGroup,
+  var _ref2$isInButtonGroup = _ref2.isInButtonGroup,
     isInButtonGroup = _ref2$isInButtonGroup === void 0 ? false : _ref2$isInButtonGroup;
   // normal
   var borderColor = 'border.interactive.primary.enabled';
@@ -8332,10 +8307,6 @@ var secondaryVariantStyle = function secondaryVariantStyle(_ref2) {
   var activeBackgroundColor = 'foreground.subtle.active';
   var activeColor = 'text.accent';
 
-  // focusVisible
-  var focusVisibleBorderColor = 'component.keyboardFocused.outerFocusRing';
-  var focusVisibleBoxShadow = getFocusRingShadow(theme.token, 'secondary');
-
   // disabled
   var disabledBorderColor = 'border.interactive.primary.disabled';
   var disabledBackgroundColor = 'foreground.subtle.disabled';
@@ -8349,12 +8320,6 @@ var secondaryVariantStyle = function secondaryVariantStyle(_ref2) {
     borderColor: borderColor,
     backgroundColor: backgroundColor,
     color: color,
-    _focusVisible: {
-      borderColor: focusVisibleBorderColor,
-      boxShadow: focusVisibleBoxShadow,
-      // Bring overlapping border to front when focused
-      zIndex: 1
-    },
     _hover: {
       color: hoverColor,
       '&:not(:focus-visible)': {
@@ -8386,27 +8351,14 @@ var secondaryVariantStyle = function secondaryVariantStyle(_ref2) {
 };
 
 // ---------------- Ghost Button ----------------//
-var ghostVariantStyle = function ghostVariantStyle(_ref3) {
-  var theme = _ref3.theme;
-  var style = secondaryVariantStyle({
-    theme: theme
-  });
+var ghostVariantStyle = function ghostVariantStyle() {
+  var style = secondaryVariantStyle({});
   var color = 'text.secondary';
   var hoverColor = 'text.accent';
   var activeColor = 'text.accent';
-
-  // focusVisible
-  var focusVisibleBorderColor = 'component.keyboardFocused.outerFocusRing';
-  var focusVisibleBoxShadow = getFocusRingShadow(theme.token, 'ghost');
   return _objectSpread2$5(_objectSpread2$5({}, style), {}, {
     borderColor: 'transparent',
     color: color,
-    _focusVisible: {
-      borderColor: focusVisibleBorderColor,
-      boxShadow: focusVisibleBoxShadow,
-      // Bring overlapping border to front when focused
-      zIndex: 1
-    },
     _hover: _objectSpread2$5(_objectSpread2$5({}, style._hover), {}, {
       color: hoverColor,
       '&:not(:focus-visible)': {
@@ -8425,9 +8377,8 @@ var ghostVariantStyle = function ghostVariantStyle(_ref3) {
 };
 
 // ---------------- Emphasis / Primary Button ----------------//
-var fillColorVariantStyle = function fillColorVariantStyle(_ref4) {
-  var type = _ref4.type,
-    theme = _ref4.theme;
+var fillColorVariantStyle = function fillColorVariantStyle(_ref3) {
+  var type = _ref3.type;
   // normal
   var backgroundColor = type === 'emphasis' ? 'red.600' : 'foreground.primary.enabled';
   var color = 'text.fixed.dark.accent';
@@ -8438,10 +8389,6 @@ var fillColorVariantStyle = function fillColorVariantStyle(_ref4) {
   // active
   var activeBackgroundColor = type === 'emphasis' ? 'red.700' : 'foreground.primary.active';
 
-  // focusVisible
-  var focusVisibleBorderColor = 'component.keyboardFocused.outerFocusRing';
-  var focusVisibleBoxShadow = getFocusRingShadow(theme.token);
-
   // disabled
   var disabledBackgroundColor = 'foreground.primary.disabled';
   var disabledColor = 'text.disabled';
@@ -8449,12 +8396,6 @@ var fillColorVariantStyle = function fillColorVariantStyle(_ref4) {
     backgroundColor: backgroundColor,
     borderColor: 'transparent',
     color: color,
-    _focusVisible: {
-      borderColor: focusVisibleBorderColor,
-      boxShadow: focusVisibleBoxShadow,
-      // Bring overlapping border to front when focused
-      zIndex: 1
-    },
     _hover: {
       backgroundColor: hoverBackgroundColor,
       // Use a higher z-index value to bring overlapping border to front when hovered
@@ -8470,16 +8411,24 @@ var fillColorVariantStyle = function fillColorVariantStyle(_ref4) {
     }
   };
 };
-var useButtonStyle = function useButtonStyle(_ref5) {
+var outerFocusRing = function outerFocusRing(token) {
+  var ring = function ring(size, color) {
+    return "0 0 0 ".concat(token.size(size).css(), " ").concat(token.color(color).css());
+  };
+  var inner = ring('1q', 'component.keyboardFocused.innerFocusRing');
+  var outer = ring('2q', 'component.keyboardFocused.outerFocusRing');
+  return "".concat(inner, ", ").concat(outer);
+};
+var useButtonStyle = function useButtonStyle(_ref4) {
   var _solid$neutral$outlin, _solid$neutral$outlin2;
-  var _ref5$isInButtonGroup = _ref5.isInButtonGroup,
-    isInButtonGroup = _ref5$isInButtonGroup === void 0 ? false : _ref5$isInButtonGroup,
-    size = _ref5.size,
-    variant = _ref5.variant;
-  var theme = useTheme$1();
-  var borderWidth = 1;
-  var px = theme.token.space('3x').sub(theme.token.borderWidth(borderWidth)).css();
-  var groupedOutline = isInButtonGroup && (variant === 'outline' || variant === 'secondary');
+  var _ref4$isInButtonGroup = _ref4.isInButtonGroup,
+    isInButtonGroup = _ref4$isInButtonGroup === void 0 ? false : _ref4$isInButtonGroup,
+    size = _ref4.size,
+    variant = _ref4.variant;
+  var _useTheme = useTheme$1(),
+    token = _useTheme.token;
+  var hasBorder = variant === 'outline' || variant === 'secondary';
+  var px = hasBorder ? token.space('3x').sub(token.borderWidth(1)).css() : '3x';
   var baseStyle = _objectSpread2$5(_objectSpread2$5({
     display: 'inline-flex',
     alignItems: 'center',
@@ -8488,13 +8437,21 @@ var useButtonStyle = function useButtonStyle(_ref5) {
     userSelect: 'none',
     whiteSpace: 'nowrap',
     borderStyle: 'solid',
-    borderWidth: borderWidth,
+    borderWidth: hasBorder ? 1 : 0,
     borderRadius: 'sm',
-    // Keep group defaults at Button specificity so consumer sx still wins.
-    px: groupedOutline ? "var(--tonic-ui-button-px, ".concat(px, ")") : px
-  }, groupedOutline && {
+    px: px
+  }, hasBorder && isInButtonGroup && {
+    px: "var(--tonic-ui-button-px, ".concat(px, ")"),
     py: 'var(--tonic-ui-button-py, 0px)'
   }), {}, {
+    _focusVisible: {
+      boxShadow: outerFocusRing(token),
+      zIndex: 1,
+      '@media (forced-colors: active)': {
+        outline: '1px solid Highlight',
+        outlineOffset: '1px'
+      }
+    },
     transition: createTransitionStyle(['background-color', 'border-color', 'box-shadow', 'color'], {
       duration: 200
     })
@@ -8527,13 +8484,12 @@ var useButtonStyle = function useButtonStyle(_ref5) {
     "default": defaultVariantStyle
   })[variant]) === null || _solid$neutral$outlin === void 0 ? void 0 : _solid$neutral$outlin.call(_solid$neutral$outlin2, {
     type: variant,
-    theme: theme,
     isInButtonGroup: isInButtonGroup
   });
   return _objectSpread2$5(_objectSpread2$5(_objectSpread2$5({}, baseStyle), sizeStyle), variantStyle);
 };
-var useButtonBaseStyle = function useButtonBaseStyle(_ref6) {
-  var disabled = _ref6.disabled;
+var useButtonBaseStyle = function useButtonBaseStyle(_ref5) {
+  var disabled = _ref5.disabled;
   return {
     appearance: 'none',
     backgroundColor: 'inherit',
