@@ -7528,7 +7528,7 @@ var Text$1 = Text;
 
 var _templateObject, _templateObject2, _templateObject3;
 var baseAnimationDuration = 2; // in seconds
-
+var maxArcRatio = 0.6;
 keyframes(_templateObject || (_templateObject = _taggedTemplateLiteral(["\n  0% {\n    left: -40%;\n    right: 100%;\n  }\n  60% {\n    left: 100%;\n    right: -40%;\n  }\n  100% {\n    left: 100%;\n    right: -40%;\n  }\n"])));
 var circularProgressRootKeyframe = keyframes(_templateObject2 || (_templateObject2 = _taggedTemplateLiteral(["\n  0% {\n    transform: rotate(0deg);\n  }\n\n  100% {\n    transform: rotate(360deg);\n  }\n"])));
 var useCircularProgressRootStyle = function useCircularProgressRootStyle(_ref2) {
@@ -7554,22 +7554,11 @@ var useCircularProgressRootStyle = function useCircularProgressRootStyle(_ref2) 
   }
   return baseStyle;
 };
-var getCircleProps = function getCircleProps(size, thickness) {
-  return {
-    fill: 'none',
-    cx: size / 2,
-    cy: size / 2,
-    r: (size - thickness) / 2,
-    stroke: 'currentColor',
-    strokeWidth: thickness
-  };
-};
 var useCircularProgressSVGStyle = function useCircularProgressSVGStyle(_ref3) {
   var size = _ref3.size;
   var viewBox = "0 0 ".concat(size, " ").concat(size);
   return {
     display: 'block',
-    overflow: 'visible',
     // The following are SVG element attributes
     viewBox: viewBox
   };
@@ -7578,9 +7567,19 @@ var useCircularProgressTrackStyle = function useCircularProgressTrackStyle(_ref4
   var size = _ref4.size,
     thickness = _ref4.thickness,
     deprecatedTrackColor = _ref4.trackColor;
-  return _objectSpread2$5({
-    color: deprecatedTrackColor !== null && deprecatedTrackColor !== void 0 ? deprecatedTrackColor : 'overlay.thin'
-  }, getCircleProps(size, thickness));
+  var color = deprecatedTrackColor !== null && deprecatedTrackColor !== void 0 ? deprecatedTrackColor : 'overlay.thin';
+  var radius = (size - thickness) / 2;
+  var baseStyle = {
+    color: color,
+    // The following are SVG element attributes
+    fill: 'none',
+    cx: size / 2,
+    cy: size / 2,
+    r: radius,
+    stroke: 'currentColor',
+    strokeWidth: thickness
+  };
+  return baseStyle;
 };
 var useCircularProgressIndicatorStyle = function useCircularProgressIndicatorStyle(_ref5) {
   var color = _ref5.color,
@@ -7588,19 +7587,21 @@ var useCircularProgressIndicatorStyle = function useCircularProgressIndicatorSty
     size = _ref5.size,
     thickness = _ref5.thickness,
     variant = _ref5.variant;
-  var circle = getCircleProps(size, thickness);
-  var circumference = circle.r * 2 * Math.PI;
+  var radius = (size - thickness) / 2;
+  var circumference = radius * 2 * Math.PI;
   var animationKeyframe = __mf_34(function () {
-    var arcRatio = 0.6;
-    // On small rings, the stroke adjustment can exceed the available travel.
-    var offset = function offset(distance) {
-      return -Math.max(0, distance - thickness * 4);
-    };
-    return keyframes(_templateObject3 || (_templateObject3 = _taggedTemplateLiteral(["\n      0% {\n        stroke-dasharray: 0, ", ";\n        stroke-dashoffset: 0;\n      }\n      50% {\n        stroke-dasharray: ", ", ", ";\n        stroke-dashoffset: ", ";\n      }\n      100% {\n        stroke-dasharray: ", ", ", ";\n        stroke-dashoffset: ", ";\n      }\n    "])), circumference, circumference * arcRatio, circumference, offset(circumference * (1 - arcRatio)), circumference * arcRatio, circumference, offset(circumference));
+    return keyframes(_templateObject3 || (_templateObject3 = _taggedTemplateLiteral(["\n      0% {\n        stroke-dasharray: 0, ", ";\n        stroke-dashoffset: 0;\n      }\n      50% {\n        stroke-dasharray: ", ", ", ";\n        stroke-dashoffset: ", ";\n      }\n      100% {\n        stroke-dasharray: ", ", ", ";\n        stroke-dashoffset: ", ";\n      }\n    "])), circumference, circumference * maxArcRatio, circumference, -Math.max(0, circumference * (1 - maxArcRatio) - thickness * 4), circumference * maxArcRatio, circumference, -Math.max(0, circumference - thickness * 4));
   }, [circumference, thickness]);
-  var baseStyle = _objectSpread2$5({
-    color: color
-  }, circle);
+  var baseStyle = {
+    color: color,
+    // The following are SVG element attributes
+    fill: 'none',
+    cx: size / 2,
+    cy: size / 2,
+    r: radius,
+    stroke: 'currentColor',
+    strokeWidth: thickness
+  };
   if (variant === 'determinate') {
     var percentage = 100 - scale * 100;
     var strokeDasharray = circumference.toFixed(3);
