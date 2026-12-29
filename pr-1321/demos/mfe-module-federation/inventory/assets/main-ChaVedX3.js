@@ -8202,9 +8202,10 @@ var useIconButtonStyle = function useIconButtonStyle(_ref) {
     }
   };
 };
-var getFocusRingShadow = function getFocusRingShadow(token, variant) {
+var getFocusRingShadow = function getFocusRingShadow(token, variant, offset) {
   var ring = function ring(size, color) {
-    return "inset 0 0 0 ".concat(token.size(size).css(), " ").concat(token.color(color).css());
+    var spread = token.size(size);
+    return "inset 0 0 0 ".concat((spread).css(), " ").concat(token.color(color).css());
   };
   var outer = ring('1q', 'component.keyboardFocused.outerFocusRing');
   if (variant === 'ghost') {
@@ -8477,8 +8478,9 @@ var useButtonStyle = function useButtonStyle(_ref5) {
     variant = _ref5.variant;
   var theme = useTheme$1();
   var borderWidth = 1;
-  var px = '3x';
-  var baseStyle = {
+  var px = theme.token.space('3x').sub(theme.token.borderWidth(borderWidth)).css();
+  var groupedOutline = isInButtonGroup && (variant === 'outline' || variant === 'secondary');
+  var baseStyle = _objectSpread2$5(_objectSpread2$5({
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -8488,11 +8490,15 @@ var useButtonStyle = function useButtonStyle(_ref5) {
     borderStyle: 'solid',
     borderWidth: borderWidth,
     borderRadius: 'sm',
-    px: theme.token.space(px).sub(theme.token.borderWidth(borderWidth)).css(),
+    // Keep group defaults at Button specificity so consumer sx still wins.
+    px: groupedOutline ? "var(--tonic-ui-button-px, ".concat(px, ")") : px
+  }, groupedOutline && {
+    py: 'var(--tonic-ui-button-py, 0px)'
+  }), {}, {
     transition: createTransitionStyle(['background-color', 'border-color', 'box-shadow', 'color'], {
       duration: 200
     })
-  };
+  });
   var sizeStyle = {
     lg: {
       minHeight: '10x',
