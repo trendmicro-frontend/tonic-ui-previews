@@ -8452,7 +8452,7 @@ var useButtonStyle = function useButtonStyle(_ref4) {
         outlineOffset: '1px'
       }
     },
-    transition: createTransitionStyle(['background-color', 'border-color', 'box-shadow', 'color'], {
+    transition: createTransitionStyle(['background-color', 'border-color', 'color'], {
       duration: 200
     })
   });
