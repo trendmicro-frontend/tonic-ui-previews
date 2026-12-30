@@ -7600,7 +7600,7 @@ var Text$1 = Text;
 
 var _templateObject, _templateObject2, _templateObject3;
 var baseAnimationDuration = 2; // in seconds
-
+var maxArcRatio = 0.6;
 keyframes(_templateObject || (_templateObject = _taggedTemplateLiteral(["\n  0% {\n    left: -40%;\n    right: 100%;\n  }\n  60% {\n    left: 100%;\n    right: -40%;\n  }\n  100% {\n    left: 100%;\n    right: -40%;\n  }\n"])));
 var circularProgressRootKeyframe = keyframes(_templateObject2 || (_templateObject2 = _taggedTemplateLiteral(["\n  0% {\n    transform: rotate(0deg);\n  }\n\n  100% {\n    transform: rotate(360deg);\n  }\n"])));
 var useCircularProgressRootStyle = function useCircularProgressRootStyle(_ref2) {
@@ -7662,7 +7662,10 @@ var useCircularProgressIndicatorStyle = function useCircularProgressIndicatorSty
   var radius = (size - thickness) / 2;
   var circumference = radius * 2 * Math.PI;
   var animationKeyframe = __mf_34(function () {
-    return keyframes(_templateObject3 || (_templateObject3 = _taggedTemplateLiteral(["\n      0% {\n        stroke-dasharray: 0, ", ";\n        stroke-dashoffset: 0;\n      }\n      50% {\n        stroke-dasharray: ", ", ", ";\n        stroke-dashoffset: -", ";\n      }\n      100% {\n        stroke-dasharray: ", ", ", ";\n        stroke-dashoffset: -", ";\n      }\n    "])), circumference, circumference * 0.6, circumference, circumference * (1 - 0.6) - thickness * 4, circumference * 0.6, circumference, circumference * 1 - thickness * 4);
+    // For size=16 and thickness=4, the calculated distance is negative at 50%.
+    // If the distance is negative, use zero to prevent reverse motion.
+    // Negate the value before interpolation to avoid two minus signs in the CSS.
+    return keyframes(_templateObject3 || (_templateObject3 = _taggedTemplateLiteral(["\n      0% {\n        stroke-dasharray: 0, ", ";\n        stroke-dashoffset: 0;\n      }\n      50% {\n        stroke-dasharray: ", ", ", ";\n        stroke-dashoffset: ", ";\n      }\n      100% {\n        stroke-dasharray: ", ", ", ";\n        stroke-dashoffset: ", ";\n      }\n    "])), circumference, circumference * maxArcRatio, circumference, -Math.max(0, circumference * (1 - maxArcRatio) - thickness * 4), circumference * maxArcRatio, circumference, -Math.max(0, circumference - thickness * 4));
   }, [circumference, thickness]);
   var baseStyle = {
     color: color,
