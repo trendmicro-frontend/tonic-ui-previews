@@ -1,5 +1,5 @@
-__turbopack_load_page_chunks__("/getting-started/ai-skill-marketplace", [
-  "static/chunks/3commbfpn3_r5.js",
+__turbopack_load_page_chunks__("/contributing/ai-contributing-skills", [
+  "static/chunks/298qczs0to1bv.js",
   "static/chunks/3hip97otuibo8.js",
   "static/chunks/1q074c90mr3vh.js",
   "static/chunks/turbopack-2w33kr9sq-4g8.js"
