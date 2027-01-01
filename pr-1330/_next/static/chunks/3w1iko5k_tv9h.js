@@ -1,0 +1,22 @@
+__turbopack_load_page_chunks__("/_app", [
+  "static/chunks/1n38p46kat6f4.js",
+  "static/chunks/2clk8givqh5ik.js",
+  "static/chunks/3p5gycgj9e826.js",
+  "static/chunks/3oqcywtqooy2r.js",
+  "static/chunks/3frt93qmpkgfb.js",
+  "static/chunks/1q074c90mr3vh.js",
+  "static/chunks/25ipxfo0lvuzy.js",
+  "static/chunks/0g15b4ks-5he9.js",
+  "static/chunks/3k82k2k76b8lc.js",
+  "static/chunks/3cz-j8ycvkd66.js",
+  "static/chunks/3hip97otuibo8.js",
+  "static/chunks/0rcct3vvsy7z7.js",
+  "static/chunks/0-vz5d8qpm2yv.js",
+  "static/chunks/0qgbawaydtyj_.js",
+  "static/chunks/0ldepmlit2smw.js",
+  "static/chunks/2hj-0fk_tlau8.js",
+  "static/chunks/2kbhe7fmg3r-g.js",
+  "static/chunks/3xd12z2ynsmkt.js",
+  "static/chunks/1xbaskhm6-nmc.js",
+  "static/chunks/turbopack-2w33kr9sq-4g8.js"
+])
